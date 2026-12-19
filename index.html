@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fb">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Muscle Tracker</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#17243a;--muted:#75839a;--blue:#2878e5;--blue2:#eaf2ff;--line:#e6ebf2;--green:#16865b;--orange:#c77a19;--red:#c94c4c;--shadow:0 8px 26px rgba(27,54,92,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.08em;font-size:15px}.logo{width:38px;height:38px;border-radius:13px;background:var(--blue);color:white;display:grid;place-items:center;font-size:21px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#dceaff;color:var(--blue);display:grid;place-items:center;font-weight:800}
+h1{font-size:27px;line-height:1.15;margin:6px 0 7px;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 5px}
+.sub{color:var(--muted);font-size:13px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin:13px 0}
+.hero{background:linear-gradient(135deg,#246fdb,#4c98f1);color:white;border:0;padding:19px}.hero .sub,.hero .eyebrow{color:#e0edff}.hero h1{font-size:25px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#f7f9fc;border-radius:15px;padding:13px}.stat strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.04em}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;background:#eef3fa;color:#61718a;font-size:11px;font-weight:750}.pill.blue{background:#e8f1ff;color:#216bd0}.pill.green{background:#e7f7ef;color:#16865b}.pill.orange{background:#fff3df;color:#a76512}
+.daylist{display:grid;gap:9px}.day{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:15px;background:#fff}.daytag{width:42px;height:42px;border-radius:13px;background:#edf4ff;color:var(--blue);display:grid;place-items:center;font-size:11px;font-weight:850}.day .meta{flex:1;min-width:0}.day .meta strong{display:block}.day .meta span{font-size:12px;color:var(--muted)}
+.btn{padding:12px 15px;border-radius:13px;background:var(--blue);color:white;font-weight:750}.btn.secondary{background:#edf3fb;color:#285d9f}.btn.ghost{background:transparent;color:var(--blue);padding:8px}.btn.small{padding:9px 11px;font-size:13px}.btn.full{width:100%}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabs-inner{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tab{background:transparent;color:#8995a8;font-size:11px;font-weight:700;padding:7px 3px;border-radius:12px}.tab .ico{display:block;font-size:19px;margin-bottom:3px}.tab.active{color:var(--blue);background:#eef4ff}
+.view{display:none}.view.active{display:block}
+.exercise{border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0;background:#fff}.exercise-top{display:flex;justify-content:space-between;gap:8px}.exercise-name{font-weight:800}.exercise-note{font-size:12px;color:var(--muted);margin-top:4px}
+.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#f9fbfe;color:var(--ink);min-width:0}
+.sets{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.set{padding:7px 10px;border:1px solid var(--line);background:#f7f9fc;border-radius:9px;font-size:12px;color:#66758b}.set.done{background:#e8f7ef;border-color:#c8ecd8;color:#16865b}
+.progress{height:7px;background:#e9eef5;border-radius:9px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--blue);width:0}
+.notice{padding:12px;border-radius:13px;background:#fff6e8;color:#895b1c;font-size:13px;line-height:1.45}
+.timer{font-size:38px;font-weight:850;letter-spacing:-.04em;text-align:center;padding:8px}
+.empty{text-align:center;color:var(--muted);padding:20px 8px;font-size:13px}
+.hidden{display:none!important}
+.modal-back{position:fixed;inset:0;background:rgba(15,28,48,.38);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal-back.open{display:flex}.modal{width:min(560px,100%);background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.modal h2{margin-bottom:16px}.modal-actions{display:flex;gap:9px;margin-top:15px}.modal-actions>*{flex:1}
+.smallprint{font-size:11px;color:var(--muted);line-height:1.45}
+@media(min-width:700px){.app{padding-top:24px}.tabs{bottom:16px;border:1px solid var(--line);border-radius:18px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 32px));box-shadow:var(--shadow)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">✦</div>MUSCLE TRACKER</div><div class="avatar">MT</div></header>
+
+<section id="home" class="view active">
+  <div class="hero card">
+    <div class="eyebrow">TON ESPACE FITNESS</div>
+    <h1>Construis ta progression.</h1>
+    <div class="sub">Un entraînement à la fois.</div>
+    <div style="height:16px"></div>
+    <div class="row"><div><div class="eyebrow">Prochaine séance</div><strong id="nextWorkout" style="font-size:18px">Haut A · Push</strong></div><button class="btn" onclick="startWorkout()">Démarrer →</button></div>
+  </div>
+  <div class="stats">
+    <div class="card stat"><span class="sub">Poids actuel</span><strong><span id="homeWeight">103</span> <small style="font-size:13px">kg</small></strong><span class="sub">À mettre à jour</span></div>
+    <div class="card stat"><span class="sub">Séances enregistrées</span><strong id="workoutCount">0</strong><span class="sub">Depuis le début</span></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Cette semaine</h2><span class="pill blue">3 Haut · 1 Bas · 1 Cardio</span></div>
+    <div class="daylist" id="weekList"></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Récupération</h2><span class="pill orange">À connecter</span></div>
+    <p class="sub">La connexion Apple Santé sera intégrée dans la version iOS native. Pour ce prototype, tu peux tester l'écran de récupération avec des données de démonstration.</p>
+    <button class="btn secondary full" onclick="showView('recovery')">Voir la récupération</button>
+  </div>
+</section>
+
+<section id="workout" class="view">
+  <div class="row"><div><div class="eyebrow">MODE ENTRAÎNEMENT</div><h1 id="workoutTitle">Haut A</h1><div class="sub" id="workoutSubtitle">Pectoraux · Épaules · Triceps</div></div><button class="btn secondary small" onclick="openEdit()">Modifier</button></div>
+  <div class="card">
+    <div class="row"><strong>Progression de la séance</strong><span class="sub" id="sessionProgressText">0 / 15 séries</span></div>
+    <div class="progress" style="margin-top:10px"><i id="sessionProgress"></i></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Échauffement rameur</h2><span class="pill blue">5–7 min</span></div>
+    <div class="sub">Saisis la cible calories/heure affichée sur ton rameur. Commence progressivement, sans te fatiguer.</div>
+    <div class="inputs">
+      <div class="field"><label>Cal/h cible</label><input id="calTarget" type="number" value="450"></div>
+      <div class="field"><label>Durée (min)</label><input id="rowDuration" type="number" value="6"></div>
+      <div class="field"><label>Cal/h réelle</label><input id="calActual" type="number" placeholder="—"></div>
+    </div>
+    <div class="row" style="margin-top:10px"><span class="sub">Effort visé : facile à modéré</span><button class="btn secondary small" onclick="saveRow()">Enregistrer</button></div>
+  </div>
+  <div class="row"><h2>Exercices</h2><button class="btn ghost small" onclick="openAdd()">+ Ajouter</button></div>
+  <div id="exerciseList"></div>
+  <div class="card">
+    <h2>Repos entre les séries</h2>
+    <div class="timer" id="timer">01:30</div>
+    <div class="row"><button class="btn secondary" onclick="setTimer(60)">60 sec</button><button class="btn secondary" onclick="setTimer(90)">90 sec</button><button class="btn secondary" onclick="setTimer(120)">120 sec</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn full" onclick="toggleTimer()" id="timerButton">Démarrer le repos</button><button class="btn secondary" onclick="resetTimer()">Réinitialiser</button></div>
+  </div>
+  <button class="btn full" onclick="finishWorkout()">Terminer la séance</button>
+</section>
+
+<section id="progress" class="view">
+  <div class="eyebrow">TES RÉSULTATS</div><h1>Progression</h1><p class="sub">Retrouve tes performances et tes mensurations.</p>
+  <div class="card">
+    <h2>Poids corporel</h2>
+    <div class="row"><div><strong style="font-size:29px" id="progressWeight">103 kg</strong><div class="sub">Dernière valeur saisie</div></div><button class="btn secondary small" onclick="openWeight()">+ Pesée</button></div>
+    <div id="weightHistory" class="smallprint" style="margin-top:12px">Aucune pesée enregistrée.</div>
+  </div>
+  <div class="card"><h2>Historique des entraînements</h2><div id="history" class="empty">Tes séances terminées apparaîtront ici.</div></div>
+  <div class="card"><h2>Mensurations</h2><div class="inputs">
+    <div class="field"><label>Tour de taille (cm)</label><input id="waist" type="number" placeholder="—"></div>
+    <div class="field"><label>Poitrine (cm)</label><input id="chest" type="number" placeholder="—"></div>
+    <div class="field"><label>Bras (cm)</label><input id="arm" type="number" placeholder="—"></div>
+  </div><button class="btn secondary full" style="margin-top:10px" onclick="saveMeasures()">Enregistrer les mensurations</button><div id="measureHistory" class="smallprint" style="margin-top:10px"></div></div>
+</section>
+
+<section id="recovery" class="view">
+  <div class="eyebrow">SANTÉ & RÉCUPÉRATION</div><h1>Ton état de forme</h1><p class="sub">Aperçu de la future connexion Apple Santé.</p>
+  <div class="notice">Prototype : ces valeurs sont fictives. Aucune donnée Apple Santé ou Apple Watch n'est actuellement connectée.</div>
+  <div class="card">
+    <div class="row"><h2>Simulation de récupération</h2><span class="pill orange">Démo</span></div>
+    <div class="field"><label>Sommeil (heures)</label><input id="sleep" type="number" step=".1" value="7.5"></div>
+    <div class="field" style="margin-top:10px"><label>Fatigue ressentie (0 à 10)</label><input id="fatigue" type="number" min="0" max="10" value="3"></div>
+    <div class="field" style="margin-top:10px"><label>Courbatures (0 à 10)</label><input id="soreness" type="number" min="0" max="10" value="2"></div>
+    <button class="btn full" style="margin-top:12px" onclick="analyzeRecovery()">Analyser ma récupération</button>
+    <div id="recoveryResult" style="margin-top:14px"></div>
+  </div>
+  <div class="card"><h2>Sources de données prévues</h2><div class="daylist">
+    <div class="row"><span>Sommeil</span><span class="pill">HealthKit</span></div>
+    <div class="row"><span>VFC</span><span class="pill">HealthKit</span></div>
+    <div class="row"><span>FC au repos</span><span class="pill">HealthKit</span></div>
+    <div class="row"><span>Activité / pas</span><span class="pill">HealthKit</span></div>
+  </div></div>
+</section>
+
+<section id="profile" class="view">
+  <div class="eyebrow">PERSONNALISATION</div><h1>Mon programme</h1><p class="sub">Adapte les séances à ton matériel et à tes préférences.</p>
+  <div class="card"><h2>Profil</h2><div class="inputs">
+    <div class="field"><label>Poids (kg)</label><input id="profileWeight" type="number" value="103"></div>
+    <div class="field"><label>Taille (cm)</label><input id="profileHeight" type="number" value="184"></div>
+    <div class="field"><label>Objectif</label><select id="goal"><option>Muscle + perte de gras</option><option>Prise de muscle</option><option>Perte de gras</option></select></div>
+  </div><button class="btn full" style="margin-top:10px" onclick="saveProfile()">Enregistrer</button></div>
+  <div class="card"><div class="row"><h2>Programmes</h2><span class="pill blue">Personnalisables</span></div><div id="programEditor"></div></div>
+  <div class="card"><h2>Préférences</h2><p class="sub">Style clair · Bleu · Application mobile. La synchronisation cloud et Apple Santé seront ajoutées dans la version connectée.</p><button class="btn secondary full" onclick="exportData()">Exporter mes données (JSON)</button><button class="btn secondary full" style="margin-top:8px" onclick="resetData()">Réinitialiser le prototype</button></div>
+</section>
+</div>
+
+<nav class="tabs"><div class="tabs-inner">
+<button class="tab active" data-view="home" onclick="showView('home')"><span class="ico">⌂</span>Accueil</button>
+<button class="tab" data-view="workout" onclick="startWorkout()"><span class="ico">＋</span>Séance</button>
+<button class="tab" data-view="progress" onclick="showView('progress')"><span class="ico">▥</span>Progrès</button>
+<button class="tab" data-view="profile" onclick="showView('profile')"><span class="ico">☷</span>Profil</button>
+</div></nav>
+
+<div class="modal-back" id="modal"><div class="modal" id="modalContent"></div></div>
+<script>
+const defaultProgram = {
+ "Haut A":{subtitle:"Pectoraux · Épaules · Triceps",items:[
+  ["Développé poitrine machine",3,8,12,90],["Développé incliné haltères",3,8,12,90],["Élévations latérales",4,12,15,60],["Pec Deck",3,12,15,60],["Extension triceps corde",3,10,15,60]],
+ },
+ "Haut B":{subtitle:"Dos · Biceps · Arrière épaules",items:[
+  ["Tirage vertical",3,8,12,90],["Tirage horizontal poulie",3,10,12,90],["Rowing machine",3,10,12,90],["Reverse Pec Deck",3,12,15,60],["Curl marteau",3,10,12,60],["Curl pupitre",2,12,15,60]],
+ },
+ "Bas A":{subtitle:"Jambes · Fessiers · Abdos",items:[
+  ["Presse à cuisses",3,10,12,90],["Leg Curl assis",3,10,15,60],["Leg Extension",3,12,15,60],["Mollets machine",3,12,20,45],["Crunch machine",3,15,20,45]],
+ },
+ "Haut C":{subtitle:"Haut du corps complet",items:[
+  ["Développé poitrine machine",3,8,12,90],["Tirage vertical",3,8,12,90],["Rowing poitrine appuyée",3,10,12,90],["Élévations latérales",3,12,15,60],["Curl biceps",2,10,15,60],["Extension triceps",2,10,15,60]],
+ },
+ "Cardio":{subtitle:"Rameur · Conditioning",items:[
+  ["Rameur",1,10,20,60],["Burpees (facultatifs)",3,6,10,60],["Squats poids du corps",3,10,15,45]]
+ }
+};
+let data = load();
+function load(){try{return JSON.parse(localStorage.getItem("mt_data"))||{program:structuredClone(defaultProgram),logs:[],weights:[],measures:[],profile:{weight:103,height:184}}}catch(e){return {program:structuredClone(defaultProgram),logs:[],weights:[],measures:[],profile:{weight:103,height:184}}}}
+function save(){localStorage.setItem("mt_data",JSON.stringify(data));renderAll()}
+let current="Haut A", completed={}, timerSec=90, timerInt=null, timerRunning=false;
+const schedule=[["LUN","Haut A","Pectoraux · Épaules · Triceps"],["MAR","Haut B","Dos · Biceps"],["MER","Bas A","Jambes · Abdos"],["JEU","Repos","Récupération"],["VEN","Haut C","Haut du corps complet"],["SAM","Cardio","Rameur · Conditioning"],["DIM","Repos","Récupération"]];
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===v));if(v==="progress")renderProgress();if(v==="profile")renderEditor();window.scrollTo(0,0)}
+function startWorkout(name){if(name)current=name;completed={};document.getElementById("workoutTitle").textContent=current;document.getElementById("workoutSubtitle").textContent=data.program[current].subtitle;renderExercises();showView("workout")}
+function renderWeek(){document.getElementById("weekList").innerHTML=schedule.map(d=>`<div class="day" onclick="${d[1]==='Repos'?"":`startWorkout('${d[1]}')`}" style="${d[1]==='Repos'?'opacity:.65':''}"><div class="daytag">${d[0]}</div><div class="meta"><strong>${d[1]}</strong><span>${d[2]}</span></div>${d[1]==='Repos'?'<span class="pill">Repos</span>':'<span style="color:#2878e5">›</span>'}</div>`).join("")}
+function renderExercises(){let items=data.program[current].items;let total=items.reduce((a,x)=>a+Number(x[1]),0),done=Object.values(completed).filter(Boolean).length;document.getElementById("sessionProgressText").textContent=`${done} / ${total} séries`;document.getElementById("sessionProgress").style.width=(done/total*100)+"%";document.getElementById("exerciseList").innerHTML=items.map((x,i)=>{let hist=data.logs.filter(l=>l.exercise===x[0]).slice(-1)[0];return `<div class="exercise"><div class="exercise-top"><div><div class="exercise-name">${x[0]}</div><div class="exercise-note">${x[1]} séries · ${x[2]}–${x[3]} répétitions · repos ${x[4]} sec</div>${hist?`<div class="exercise-note">Dernière fois : ${hist.weight} kg × ${hist.reps} reps</div>`:""}</div><button class="btn ghost small" onclick="editExercise(${i})">✎</button></div><div class="inputs"><div class="field"><label>Poids (kg)</label><input id="w${i}" type="number" step=".5" placeholder="Ex. 30"></div><div class="field"><label>Répétitions</label><input id="r${i}" type="number" value="${x[2]}"></div><div class="field"><label>Séries</label><input id="s${i}" type="number" value="${x[1]}"></div></div><div class="sets">${Array.from({length:Number(x[1])},(_,j)=>`<button class="set ${completed[i+"-"+j]?"done":""}" onclick="completeSet(${i},${j},${x[4]})">Série ${j+1} ${completed[i+"-"+j]?"✓":""}</button>`).join("")}</div><div class="row" style="margin-top:9px"><span class="sub">Enregistrer la performance</span><button class="btn secondary small" onclick="logExercise(${i})">Enregistrer</button></div></div>`}).join("")}
+function completeSet(i,j,rest){let k=i+"-"+j;completed[k]=!completed[k];renderExercises();if(completed[k])setTimer(rest)}
+function logExercise(i){let w=document.getElementById("w"+i).value,r=document.getElementById("r"+i).value,s=document.getElementById("s"+i).value;if(!w||!r){alert("Renseigne le poids et les répétitions.");return}let ex=data.program[current].items[i];data.logs.push({date:new Date().toLocaleDateString("fr-FR"),session:current,exercise:ex[0],weight:Number(w),reps:Number(r),sets:Number(s)});save();alert("Performance enregistrée.");}
+function saveRow(){let target=Number(document.getElementById("calTarget").value),actual=Number(document.getElementById("calActual").value),mins=Number(document.getElementById("rowDuration").value);data.logs.push({date:new Date().toLocaleDateString("fr-FR"),session:current,exercise:"Rameur",weight:0,reps:mins,sets:1,calTarget:target,calActual:actual});save();alert("Échauffement enregistré.");}
+function finishWorkout(){data.logs.push({date:new Date().toLocaleDateString("fr-FR"),session:current,exercise:"Séance terminée",weight:0,reps:0,sets:1});save();alert("Séance terminée. Bravo pour le travail.");showView("home")}
+function setTimer(s){timerSec=s;updateTimer();}function updateTimer(){document.getElementById("timer").textContent=String(Math.floor(timerSec/60)).padStart(2,"0")+":"+String(timerSec%60).padStart(2,"0")}
+function toggleTimer(){if(timerRunning){clearInterval(timerInt);timerRunning=false;document.getElementById("timerButton").textContent="Reprendre";return}timerRunning=true;document.getElementById("timerButton").textContent="Pause";timerInt=setInterval(()=>{timerSec--;updateTimer();if(timerSec<=0){clearInterval(timerInt);timerRunning=false;document.getElementById("timerButton").textContent="Démarrer le repos";if(navigator.vibrate)navigator.vibrate(300)}},1000)}
+function resetTimer(){clearInterval(timerInt);timerRunning=false;timerSec=90;updateTimer();document.getElementById("timerButton").textContent="Démarrer le repos"}
+function openModal(html){document.getElementById("modalContent").innerHTML=html;document.getElementById("modal").classList.add("open")}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+function openAdd(){openModal(`<h2>Ajouter un exercice</h2><div class="field"><label>Nom de l'exercice</label><input id="newName" placeholder="Ex. Écartés poulie"></div><div class="inputs"><div class="field"><label>Séries</label><input id="newSets" type="number" value="3"></div><div class="field"><label>Min reps</label><input id="newMin" type="number" value="10"></div><div class="field"><label>Max reps</label><input id="newMax" type="number" value="12"></div></div><div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Annuler</button><button class="btn" onclick="addExercise()">Ajouter</button></div>`)}
+function addExercise(){let n=document.getElementById("newName").value.trim();if(!n)return alert("Indique un nom.");data.program[current].items.push([n,Number(document.getElementById("newSets").value),Number(document.getElementById("newMin").value),Number(document.getElementById("newMax").value),60]);save();closeModal();renderExercises()}
+function editExercise(i){let x=data.program[current].items[i];openModal(`<h2>Modifier l'exercice</h2><div class="field"><label>Nom</label><input id="editName" value="${x[0]}"></div><div class="inputs"><div class="field"><label>Séries</label><input id="editSets" type="number" value="${x[1]}"></div><div class="field"><label>Min reps</label><input id="editMin" type="number" value="${x[2]}"></div><div class="field"><label>Max reps</label><input id="editMax" type="number" value="${x[3]}"></div></div><div class="modal-actions"><button class="btn secondary" onclick="removeExercise(${i})">Supprimer</button><button class="btn" onclick="saveExercise(${i})">Enregistrer</button></div>`)}
+function saveExercise(i){let x=data.program[current].items[i];x[0]=document.getElementById("editName").value;x[1]=Number(document.getElementById("editSets").value);x[2]=Number(document.getElementById("editMin").value);x[3]=Number(document.getElementById("editMax").value);save();closeModal();renderExercises()}
+function removeExercise(i){data.program[current].items.splice(i,1);save();closeModal();renderExercises()}
+function openEdit(){openModal(`<h2>Modifier la séance ${current}</h2><p class="sub">Tu peux ajouter, supprimer ou modifier les exercices depuis l'écran de séance. Pour changer l'ordre, utilise les boutons de modification dans la liste.</p><button class="btn full" onclick="closeModal()">Compris</button>`)}
+function openWeight(){openModal(`<h2>Ajouter une pesée</h2><div class="field"><label>Poids (kg)</label><input id="newWeight" type="number" step=".1" value="${data.profile.weight||103}"></div><div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Annuler</button><button class="btn" onclick="addWeight()">Enregistrer</button></div>`)}
+function addWeight(){let v=Number(document.getElementById("newWeight").value);if(!v)return;data.weights.push({date:new Date().toLocaleDateString("fr-FR"),weight:v});data.profile.weight=v;save();closeModal();renderProgress()}
+function saveMeasures(){data.measures.push({date:new Date().toLocaleDateString("fr-FR"),waist:document.getElementById("waist").value,chest:document.getElementById("chest").value,arm:document.getElementById("arm").value});save();document.getElementById("measureHistory").textContent="Dernière saisie : "+JSON.stringify(data.measures.at(-1))}
+function saveProfile(){data.profile.weight=Number(document.getElementById("profileWeight").value);data.profile.height=Number(document.getElementById("profileHeight").value);save();alert("Profil enregistré.")}
+function analyzeRecovery(){let sleep=Number(document.getElementById("sleep").value),fat=Number(document.getElementById("fatigue").value),sore=Number(document.getElementById("soreness").value);let level=(sleep<5.5?2:sleep<6.5?1:0)+(fat>=7?2:fat>=5?1:0)+(sore>=7?2:sore>=5?1:0);let title,desc,cls;if(level>=4){title="Récupération prioritaire";desc="Privilégie le repos ou une activité très légère. Évite l'entraînement intense.";cls="red"}else if(level>=2){title="Séance allégée";desc="Réduis le nombre de séries et garde plusieurs répétitions en réserve. Supprime le conditioning intense.";cls="orange"}else{title="Séance habituelle";desc="Tu peux suivre ton programme prévu, en restant attentif à tes sensations.";cls="green"}document.getElementById("recoveryResult").innerHTML=`<div class="card" style="margin:0;border-color:var(--line)"><span class="pill ${cls}">${title}</span><p>${desc}</p><span class="smallprint">Simulation basée sur les valeurs saisies, non sur Apple Santé. Une douleur ou un symptôme inhabituel doit primer sur ce résultat.</span></div>`}
+function renderProgress(){document.getElementById("progressWeight").textContent=(data.profile.weight||103)+" kg";document.getElementById("weightHistory").innerHTML=data.weights.length?data.weights.slice(-6).reverse().map(x=>`${x.date} — <b>${x.weight} kg</b>`).join("<br>"):"Aucune pesée enregistrée.";let logs=data.logs.slice().reverse().slice(0,12);document.getElementById("history").innerHTML=logs.length?logs.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${x.exercise}</b><div class="sub">${x.session} · ${x.date}</div></div><b>${x.weight?x.weight+" kg × "+x.reps:"—"}</b></div>`).join(""):'<div class="empty">Tes séances terminées apparaîtront ici.</div>';document.getElementById("measureHistory").textContent=data.measures.length?"Dernière saisie : "+JSON.stringify(data.measures.at(-1)):""}
+function renderEditor(){document.getElementById("programEditor").innerHTML=Object.entries(data.program).map(([name,p])=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row"><b>${name}</b><span class="sub">${p.items.length} exercices</span></div><div class="smallprint">${p.subtitle}</div><button class="btn ghost small" onclick="startWorkout('${name}')">Ouvrir la séance →</button></div>`).join("")}
+function renderAll(){document.getElementById("homeWeight").textContent=data.profile.weight||103;document.getElementById("profileWeight").value=data.profile.weight||103;document.getElementById("profileHeight").value=data.profile.height||184;document.getElementById("workoutCount").textContent=data.logs.filter(x=>x.exercise==="Séance terminée").length;renderWeek();renderProgress();renderEditor()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="muscle-tracker-donnees.json";a.click();URL.revokeObjectURL(a.href)}
+function resetData(){if(confirm("Effacer toutes les données du prototype ?")){localStorage.removeItem("mt_data");data=load();renderAll();showView("home")}}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+renderAll();updateTimer();if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
+</script>
+</body></html>
